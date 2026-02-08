@@ -1,0 +1,77 @@
+
+    digraph ArchitectureDiagram {
+        rankdir=TB;
+        node [shape=box, style=filled, fillcolor=lightblue, fontname=Arial];
+        edge [fontname=Arial, fontsize=10];
+        
+        // External Systems
+        databricks_api [label="Databricks API", fillcolor=lightcoral, shape=box3d];
+        azure_openai_api [label="Azure OpenAI API
+(GPT-4 Turbo)", fillcolor=lightcoral, shape=box3d];
+        smtp_server [label="SMTP Server
+(Email)", fillcolor=lightcoral, shape=box3d];
+        
+        // Main Agent
+        agent [label="AIProductionSupportAgent
+(Main Orchestrator)", fillcolor=lightgreen, fontsize=12, style="filled,bold"];
+        
+        // Error Analysis Layer
+        hybrid_analyzer [label="HybridErrorAnalyzer
+(Smart Router)", fillcolor=lightyellow];
+        
+        // Analysis Paths
+        error_analyzer [label="ErrorAnalyzer
+(Rule-Based)
+1ms, $0", fillcolor=lightblue];
+        ai_analyzer [label="AIErrorAnalyzer
+(Azure OpenAI)
+2-5s, $0.01-0.05", fillcolor=lightblue];
+        
+        // Action Handlers
+        retry_handler [label="Retry Handler", fillcolor=lightcyan];
+        email_handler [label="EmailHandler", fillcolor=lightcyan];
+        param_handler [label="Parameter
+Adjustment", fillcolor=lightcyan];
+        escalate_handler [label="Escalation
+Handler", fillcolor=lightcyan];
+        
+        // Supporting Components
+        databricks_client [label="DatabricksClient
+(API Wrapper)", fillcolor=lightsteelblue];
+        logger [label="Logger
+(Tracking)", fillcolor=lightsteelblue];
+        config [label="Configuration
+(config.yaml)", fillcolor=lightsteelblue];
+        
+        // Connections - API Layer
+        databricks_api -> databricks_client [label="Query/Retry Jobs"];
+        azure_openai_api -> ai_analyzer [label="Error Analysis"];
+        smtp_server -> email_handler [label="Send Emails"];
+        
+        // Connections - Main Flow
+        agent -> databricks_client [label="1. Get Failed Jobs"];
+        agent -> hybrid_analyzer [label="2. Analyze Errors"];
+        agent -> config [label="Load Config"];
+        
+        // Connections - Analysis Router
+        hybrid_analyzer -> error_analyzer [label="Fast Path (60%)"];
+        hybrid_analyzer -> ai_analyzer [label="Complex Path (40%)"];
+        
+        // Connections - Actions
+        agent -> retry_handler [label="Retry Action"];
+        agent -> email_handler [label="Send Alert"];
+        agent -> param_handler [label="Adjust & Rerun"];
+        agent -> escalate_handler [label="Escalate"];
+        
+        // Connections - Handlers Back
+        retry_handler -> databricks_client [label="Queue Job"];
+        email_handler -> smtp_server [label="Send Mail"];
+        param_handler -> databricks_client [label="Run with Params"];
+        escalate_handler -> logger [label="Log Alert"];
+        
+        // Legend
+        {rank=same; note1}
+        note1 [label="🟢 Green: Core Agent | 🟡 Yellow: Router | 🔵 Blue: Analysis | 🔷 Cyan: Actions | 🔴 Red: External", 
+               shape=note, fillcolor=white, fontsize=9];
+    }
+    

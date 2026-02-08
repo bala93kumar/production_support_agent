@@ -1,0 +1,51 @@
+# Databricks AI Agent Configuration
+
+# Azure OpenAI Configuration
+azure_openai:
+  api_version: "2024-05-01-preview"
+  # api_endpoint and api_key will be read from environment variables
+  # AZURE_OPENAI_ENDPOINT="https://your-resource.openai.azure.com/"
+  # AZURE_OPENAI_API_KEY="your-key"
+  deployment_name: "gpt-4-turbo"  # or your preferred deployment
+  model: "gpt-4-turbo"  # Actual model name in Azure
+  max_tokens: 1024
+  temperature: 0.7
+
+databricks:
+  workspace_url: "https://your-workspace.cloud.databricks.com"
+  # Token will be read from DATABRICKS_TOKEN environment variable
+  
+agent:
+  max_retries: 3
+  retry_delay_seconds: 60
+  email_on_source_issue: true
+  
+email:
+  smtp_server: "smtp.gmail.com"
+  smtp_port: 587
+  from_address: "your-email@company.com"
+  # Password will be read from EMAIL_PASSWORD environment variable
+  source_team_email: "source-team@company.com"
+  
+error_patterns:
+  source_file_missing:
+    - "file not found"
+    - "no such file"
+    - "source file not available"
+    - "unable to access source"
+  
+  transient_errors:
+    - "timeout"
+    - "temporarily unavailable"
+    - "connection refused"
+    - "service temporarily unavailable"
+  
+  parameter_errors:
+    - "invalid parameter"
+    - "parameter mismatch"
+    - "incorrect configuration"
+    - "schema mismatch"
+
+logging:
+  level: "INFO"
+  file: "logs/agent.log"
